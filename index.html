@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>Office Advent Calendar</title>
+<style>
+    body {font-family: 'Segoe UI', sans-serif; background: #1e1e2f url('https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e') no-repeat center center fixed; background-size: cover; color: #fff; text-align: center; padding: 20px;}
+    h1 {font-size: 2.2em; text-shadow: 2px 2px 4px #000;}
+    .calendar {display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 10px; justify-content: center; margin-top: 20px;}
+    .day {background: rgba(255, 0, 0, 0.85); color: #fff; font-size: 20px; font-weight: bold; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 80px; transition: transform 0.3s;}
+    .day:hover {transform: scale(1.15); background: rgba(200, 0, 0, 0.95);}
+    .modal {display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center;}
+    .gift-box {width: 200px; height: 200px; background: #ff0000; border-radius: 10px; position: relative; animation: openBox 1s forwards; margin: 0 auto;}
+    .bow {width: 60px; height: 30px; background: #fff; position: absolute; top: -20px; left: 50%; transform: translateX(-50%); border-radius: 15px;}
+    @keyframes openBox {0% {transform: scale(0.5);} 100% {transform: scale(1);}}
+    .modal-content {background: #fff; color: #333; padding: 20px; border-radius: 15px; width: 90%; max-width: 400px; text-align: center;}
+    .modal-content img {width: 100%; border-radius: 10px; margin-bottom: 15px;}
+    .close {cursor: pointer; color: red; font-size: 24px; float: right;}
+    .scoreboard {margin-top: 20px; font-size: 1.2em;}
+    .badge {display: none; margin-top: 10px; font-size: 1.5em; color: gold;}
+    /* Loading screen */
+    #loading {position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1e1e2f; color: #fff; display: flex; justify-content: center; align-items: center; font-size: 2em; z-index: 2000;}
+    /* Confetti */
+    .confetti {position: fixed; width: 10px; height: 10px; background-color: gold; animation: fall 3s linear forwards;}
+    @keyframes fall {0% {transform: translateY(0);} 100% {transform: translateY(100vh);} }
+</style>
+</head>
+<body>
+<div id='loading'>🎄 Loading your festive calendar... 🎅</div>
+<h1>🎄 Office Advent Calendar 🎄</h1>
+<p>Click a day to reveal the surprise!</p>
+<div class='calendar' id='calendar'></div>
+<div class='scoreboard'>Points: <span id='points'>0</span></div>
+<div class='badge' id='badge'>🏆 Congratulations! You unlocked all days! 🏆</div>
+<div class='modal' id='modal'>
+    <div class='modal-content'>
+        <span class='close' id='closeBtn'>&times;</span>
+        <div class='gift-box'><div class='bow'></div></div>
+        <h2 id='eventTitle'></h2>
+        <img id='eventImage' src='' alt='Event' onerror="this.src='https://via.placeholder.com/350x200?text=Image+Not+Found'">
+        <p id='eventDesc'></p>
+    </div>
+</div>
+<script>
+// Hide loading screen after 2 seconds
+setTimeout(() => {document.getElementById('loading').style.display = 'none';}, 2000);
+
+const events = {
+1: {title: 'Event 1', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 1'},
+2: {title: 'Event 2', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 2'},
+3: {title: 'Event 3', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 3'},
+4: {title: 'Event 4', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 4'},
+5: {title: 'Event 5', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 5'},
+6: {title: 'Event 6', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 6'},
+7: {title: 'Event 7', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 7'},
+8: {title: 'Event 8', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 8'},
+9: {title: 'Event 9', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 9'},
+10: {title: 'Event 10', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 10'},
+11: {title: 'Event 11', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 11'},
+12: {title: 'Event 12', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 12'},
+13: {title: 'Event 13', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 13'},
+14: {title: 'Event 14', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 14'},
+15: {title: 'Event 15', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 15'},
+16: {title: 'Event 16', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 16'},
+17: {title: 'Event 17', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 17'},
+18: {title: 'Event 18', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 18'},
+19: {title: 'Event 19', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 19'},
+20: {title: 'Event 20', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 20'},
+21: {title: 'Event 21', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 21'},
+22: {title: 'Event 22', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 22'},
+23: {title: 'Event 23', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 23'},
+24: {title: 'Event 24', img: 'https://images.unsplash.com/photo-1607082349566-187f0b1d3b6e', desc: 'Description for event 24'},
+};
+const calendar = document.getElementById('calendar');
+const pointsDisplay = document.getElementById('points');
+const badge = document.getElementById('badge');
+let points = parseInt(localStorage.getItem('points')) || 0;
+let openedDays = JSON.parse(localStorage.getItem('openedDays')) || [];
+pointsDisplay.textContent = points;
+for (let i = 1; i <= 24; i++) {
+    const day = document.createElement('div');
+    day.className = 'day';
+    day.textContent = i;
+    day.onclick = () => openModal(i);
+    calendar.appendChild(day);
+}
+const modal = document.getElementById('modal');
+const closeBtn = document.getElementById('closeBtn');
+const eventTitle = document.getElementById('eventTitle');
+const eventImage = document.getElementById('eventImage');
+const eventDesc = document.getElementById('eventDesc');
+function openModal(day) {
+    const event = events[day];
+    eventTitle.textContent = event.title;
+    eventImage.src = event.img;
+    eventDesc.textContent = event.desc;
+    modal.style.display = 'flex';
+    if (!openedDays.includes(day)) {
+        openedDays.push(day);
+        points += 10;
+        localStorage.setItem('points', points);
+        localStorage.setItem('openedDays', JSON.stringify(openedDays));
+        pointsDisplay.textContent = points;
+        if (openedDays.length === 24) {
+            badge.style.display = 'block';
+            launchConfetti();
+        }
+    }
+}
+closeBtn.onclick = () => modal.style.display = 'none';
+window.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; }
+
+// Confetti animation
+function launchConfetti() {
+    for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * window.innerWidth + 'px';
+        confetti.style.backgroundColor = ['gold', 'red', 'green'][Math.floor(Math.random()*3)];
+        confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 3000);
+    }
+}
+</script>
+</body>
+</html>
